@@ -1,48 +1,48 @@
-from datetime import datetime, timedelta
-from typing import Optional
-
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from ..database import schemas, crud
-from ..database.database import SessionLocal
-from . import hashing, jwt_handler
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+from app.auth.hashing import verify_password
+from app.auth.jwt_handler import create_access_token
+from app.database.crud import create_user, get_user_by_email
+from app.database.schemas import UserCreate, UserLogin
 
 
-def authenticate_user(db: Session, username: str, password: str):
-    user = crud.get_user_by_username(db, username)
-    if not user:
-        return False
-    if not hashing.verify_password(password, user.hashed_password):
-        return False
-    return user
+def register_user(db: Session, user: UserCreate):
+    existing_user = get_user_by_email(db, user.email)
+
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email already registered"
+        )
+
+    return create_user(db, user)
 
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
-    return jwt_handler.create_access_token(data, expires_delta)
+def login_user(db: Session, user: UserLogin):
+    db_user = get_user_by_email(db, user.email)
 
-
-def login_for_access_token(db: Session, form_data: OAuth2PasswordRequestForm):
-    user = authenticate_user(db, form_data.username, form_data.password)
-    if not user:
+    if not db_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
-            headers={"WWW-Authenticate": "Bearer"},
+            detail="Invalid email or password"
         )
-    access_token_expires = timedelta(minutes=30)
-    access_token = create_access_token(
-        data={"sub": user.username}, expires_delta=access_token_expires
+
+    if not verify_password(user.password, db_user.password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password"
+        )
+
+    token = create_access_token(
+        {
+            "sub": db_user.email,
+            "id": db_user.id,
+            "role": db_user.role
+        }
     )
-    return {"access_token": access_token, "token_type": "bearer"}
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
