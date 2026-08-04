@@ -1,5 +1,12 @@
+from datetime import datetime
+from typing import Optional
+
 from pydantic import BaseModel, EmailStr
 
+
+# ==========================================
+# USER SCHEMAS
+# ==========================================
 
 class UserCreate(BaseModel):
     username: str
@@ -22,6 +29,49 @@ class UserResponse(BaseModel):
     username: str
     email: EmailStr
     is_admin: bool = False
+
+    class Config:
+        from_attributes = True
+
+
+# ==========================================
+# ALERT SCHEMAS
+# ==========================================
+
+class AlertBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    crime_type: str
+    severity: str = "Medium"
+    status: str = "Active"
+    latitude: float
+    longitude: float
+    district: str
+    state: str
+    image_url: Optional[str] = None
+    created_by: int
+
+
+class AlertCreate(AlertBase):
+    pass
+
+
+class AlertUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    crime_type: Optional[str] = None
+    severity: Optional[str] = None
+    status: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    district: Optional[str] = None
+    state: Optional[str] = None
+    image_url: Optional[str] = None
+
+
+class AlertResponse(AlertBase):
+    id: int
+    detected_at: datetime
 
     class Config:
         from_attributes = True
