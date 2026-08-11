@@ -72,6 +72,9 @@ class AlertUpdate(BaseModel):
 class AlertResponse(AlertBase):
     id: int
     detected_at: datetime
+    created_at: datetime | None = None
+    location: str | None = None
+    source: str | None = None
 
     class Config:
         from_attributes = True

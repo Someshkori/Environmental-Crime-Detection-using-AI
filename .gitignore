@@ -1,20 +1,64 @@
+# =========================
 # Python
+# =========================
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
 venv/
+env/
 
-# Node
-node_modules/
-
-# Environment
+# Environment variables / secrets
 .env
+.env.*
+!.env.example
 
-# Images
-storage/processed/
-storage/logs/
+# Python tools
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# VS Code
+# =========================
+# Database
+# =========================
+*.db
+*.sqlite
+*.sqlite3
+
+# =========================
+# IDE
+# =========================
 .vscode/
+.idea/
 
-# Build
+# =========================
+# OS
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Node / React
+# =========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Build files
 dist/
+build/
+
+# =========================
+# Logs
+# =========================
+*.log
+
+# =========================
+# Temporary files
+# =========================
+*.tmp
+*.temp
